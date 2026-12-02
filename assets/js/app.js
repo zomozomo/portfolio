@@ -66,8 +66,9 @@
       var img = document.createElement('img');
       img.src = item.thumb;
       img.alt = item.alt;
-      img.loading = 'lazy';
+      img.loading = idx < 6 ? 'eager' : 'lazy';
       img.decoding = 'async';
+      if (idx < 2) img.setAttribute('fetchpriority', 'high');
       if (item.w && item.h) {
         img.width = item.w;
         img.height = item.h;
@@ -166,6 +167,7 @@
       var v = document.createElement('video');
       v.src = item.full;
       v.controls = true;
+      v.preload = 'none';
       v.playsInline = true;
       v.setAttribute('playsinline', '');
       v.setAttribute('webkit-playsinline', '');
@@ -175,17 +177,20 @@
         v.height = item.h;
       }
       $lbMedia.appendChild(v);
-      var p = v.play();
-      if (p && p.catch) p.catch(function () {});
     } else {
+      // 先显示已缓存的缩略图，大图解码完再替换，避免白屏等待
       var img = document.createElement('img');
-      img.src = item.full;
+      img.className = 'lb-img';
       img.alt = item.alt;
+      img.src = item.thumb;
       if (item.w && item.h) {
         img.width = item.w;
         img.height = item.h;
       }
       $lbMedia.appendChild(img);
+      var hi = new Image();
+      hi.onload = function () { if (img.parentNode) img.src = item.full; };
+      hi.src = item.full;
     }
     $lbCount.textContent = (state.index + 1) + ' / ' + state.list.length;
     $lbCap.textContent = item.alt;
