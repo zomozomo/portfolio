@@ -122,11 +122,11 @@
   }
 
   var rt;
-  window.addEventListener('resize', function () {
-    clearTimeout(rt);
-    rt = setTimeout(layout, 140);
-  });
+  function relayout() { layout(); clearTimeout(rt); rt = setTimeout(layout, 120); }
+  window.addEventListener('resize', relayout);
   window.addEventListener('orientationchange', function () { setTimeout(layout, 260); });
+  window.addEventListener('load', function () { layout(); setTimeout(layout, 300); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
   if (window.ResizeObserver) {
     new ResizeObserver(function () {
       if ($gallery.clientWidth !== lastWidth) layout();
